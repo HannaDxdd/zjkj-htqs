@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>全布金条</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f3f4f6; }
+
+  .phone {
+    width: 375px;
+    height: 100vh;
+    max-height: 812px;
+    margin: 0 auto;
+    background: #f5f5f7;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 0 30px rgba(0,0,0,0.15);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 状态栏 */
+  .status-bar {
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    font-size: 13px;
+    font-weight: 600;
+    background: #f5c16c;
+    color: #333;
+    flex-shrink: 0;
+  }
+  .status-bar .right { display: flex; align-items: center; gap: 5px; font-size: 12px; }
+
+  /* 顶部导航 */
+  .nav-bar {
+    height: 48px;
+    background: #f5c16c;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .nav-back {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    font-size: 22px; color: #333; text-decoration: none;
+    width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
+  }
+  .nav-title { font-size: 17px; font-weight: 600; color: #333; }
+  .nav-wallet {
+    position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+    font-size: 13px; color: #555; display: flex; align-items: center; gap: 4px;
+    text-decoration: none;
+  }
+
+  /* 可滚动内容 */
+  .scroll-area {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background: #f5f5f7;
+  }
+  .scroll-area::-webkit-scrollbar { width: 4px; }
+  .scroll-area::-webkit-scrollbar-track { background: transparent; }
+  .scroll-area::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.2); border-radius: 2px; }
+
+  /* 金色顶部区 */
+  .gold-hero {
+    background: linear-gradient(135deg, #f7d98a 0%, #f5c16c 100%);
+    padding: 30px 16px 60px;
+    text-align: center;
+  }
+  .gold-label { font-size: 13px; color: #8a5a1a; margin-bottom: 8px; }
+  .gold-amount { font-size: 40px; font-weight: 700; color: #fff; letter-spacing: 1px; }
+
+  /* 贷款卡片 */
+  .loan-card {
+    background: #fff;
+    margin: -40px 14px 14px;
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    position: relative;
+  }
+  .loan-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .loan-left { display: flex; align-items: center; gap: 10px; }
+  .loan-avatar {
+    width: 36px; height: 36px; border-radius: 8px;
+    background: linear-gradient(135deg, #e8b35a, #c9a04a);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 16px;
+  }
+  .loan-name { font-size: 15px; font-weight: 600; color: #333; display: flex; align-items: center; gap: 4px; }
+  .loan-name .help {
+    width: 15px; height: 15px; border-radius: 50%;
+    border: 1px solid #bbb; color: #bbb; font-size: 10px;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .loan-right { display: flex; align-items: center; gap: 8px; }
+  .btn-sign {
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    color: #555;
+    font-size: 13px;
+    padding: 6px 14px;
+    border-radius: 16px;
+    display: flex; align-items: center; gap: 4px;
+    cursor: pointer;
+  }
+  .btn-sign .close-x { font-size: 14px; color: #999; }
+  .btn-sign.signed {
+    background: #f5f5f5;
+    border-color: #eee;
+    color: #999;
+    cursor: default;
+  }
+
+  .loan-divider { height: 1px; background: #f0f0f0; margin: 14px 0; }
+
+  .loan-total { font-size: 12px; color: #888; }
+  .loan-total-num { font-size: 26px; font-weight: 700; color: #c9a04a; margin: 4px 0 10px; }
+  .loan-meta { display: flex; justify-content: space-between; font-size: 12px; color: #888; }
+  .loan-meta .item { display: flex; align-items: center; gap: 3px; }
+  .loan-meta .info {
+    width: 13px; height: 13px; border-radius: 50%;
+    border: 1px solid #ccc; color: #ccc; font-size: 9px;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+
+  /* 悬浮 QA */
+  .float-btn {
+    position: absolute; right: 14px; bottom: 24px;
+    width: 56px; height: 56px; border-radius: 50%;
+    background: #e84c4c; color: #fff; font-size: 14px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 14px rgba(232,76,76,0.4); z-index: 10;
+  }
+</style>
+</head>
+<body>
+<div class="phone">
+  <!-- 状态栏 -->
+  <div class="status-bar">
+    <span>17:13</span>
+    <span class="right">●●● ●● 📶 🔋 5G</span>
+  </div>
+
+  <!-- 顶部导航 -->
+  <div class="nav-bar">
+    <a href="index.html" class="nav-back">‹</a>
+    <div class="nav-title">全布金条</div>
+    <a href="#" class="nav-wallet">👛 我的钱包</a>
+  </div>
+
+  <!-- 内容区 -->
+  <div class="scroll-area">
+    <div class="gold-hero">
+      <div class="gold-label">总待还金额(元)</div>
+      <div class="gold-amount">0.00</div>
+    </div>
+
+    <div class="loan-card">
+      <div class="loan-head">
+        <div class="loan-left">
+          <div class="loan-avatar">⬛</div>
+          <div class="loan-name">订单贷·已激活 <span class="help">?</span></div>
+        </div>
+        <div class="loan-right">
+          <a href="contract.html" class="btn-sign" id="btnSign" style="text-decoration:none;">待签署 <span class="close-x">›</span></a>
+        </div>
+      </div>
+      <div class="loan-divider"></div>
+      <div class="loan-total">总额度</div>
+      <div class="loan-total-num">5,000,000.00</div>
+      <div class="loan-meta">
+        <div class="item">可用额度：5,000,000.00</div>
+        <div class="item"><span class="info">i</span> 待还金额：0.00</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 悬浮 QA -->
+  <div class="float-btn">qa</div>
+</div>
+
+<script>
+// 签署完成后显示已签署状态
+if (sessionStorage.getItem('signed') === '1') {
+  var bs = document.getElementById('btnSign');
+  bs.outerHTML = '<span class="btn-sign signed">已签署</span>';
+  // 仅签署返回这一次显示已签署，之后重新进入恢复初始状态
+  sessionStorage.removeItem('signed');
+}
+</script>
+</body>
+</html>

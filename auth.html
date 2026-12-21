@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>身份认证</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f3f4f6; }
+
+  .phone {
+    width: 375px;
+    height: 100vh;
+    max-height: 812px;
+    margin: 0 auto;
+    background: #fdf4f4;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 0 30px rgba(0,0,0,0.15);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 状态栏 */
+  .status-bar {
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    font-size: 13px;
+    font-weight: 600;
+    background: #fff;
+    color: #333;
+    flex-shrink: 0;
+  }
+  .status-bar .right { display: flex; align-items: center; gap: 5px; font-size: 12px; }
+
+  /* 顶部导航 */
+  .nav-bar {
+    height: 48px;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .nav-back {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    font-size: 22px; color: #333; text-decoration: none;
+    width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
+  }
+  .nav-title { font-size: 17px; font-weight: 600; color: #333; }
+  .nav-pill {
+    position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+    display: flex; align-items: center; gap: 16px;
+    border: 1px solid #e5e5e5; border-radius: 16px;
+    padding: 5px 14px; font-size: 15px; color: #333; background: #fff;
+  }
+
+  /* 内容区 */
+  .content { flex: 1; overflow-y: auto; }
+
+  /* 认证卡片 */
+  .auth-card {
+    background: #fff;
+    margin: 12px 10px 0;
+    border-radius: 12px;
+    padding: 20px 16px;
+  }
+  .auth-title { font-size: 22px; font-weight: 700; color: #1a1a1a; }
+  .auth-sub { font-size: 12px; color: #999; margin-top: 8px; margin-bottom: 18px; }
+
+  .auth-item {
+    background: #fafafa;
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .auth-item:last-child { margin-bottom: 0; }
+  .auth-icon {
+    width: 42px; height: 42px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #ff8a8a, #ff5a5a);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0;
+  }
+  .auth-info { flex: 1; }
+  .auth-name { font-size: 15px; font-weight: 600; color: #333; }
+  .auth-status { font-size: 12px; color: #999; margin-top: 5px; }
+  .auth-status.done { color: #22c55e; }
+  .auth-btn {
+    border: none;
+    border-radius: 15px;
+    padding: 7px 16px;
+    font-size: 12px;
+    color: #fff;
+    background: linear-gradient(90deg, #ff8a8a, #ff5a5a);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .auth-btn.gray {
+    background: #e2e2e2;
+    color: #fff;
+    cursor: default;
+  }
+
+  .auth-hint {
+    text-align: center;
+    font-size: 12px;
+    color: #999;
+    line-height: 1.8;
+    padding: 20px 30px;
+  }
+
+  /* 底部按钮 */
+  .bottom-bar {
+    flex-shrink: 0;
+    background: #fff;
+    padding: 12px 20px 26px;
+  }
+  .next-btn {
+    width: 100%;
+    height: 44px;
+    border: none;
+    border-radius: 22px;
+    background: linear-gradient(90deg, #ff8a8a, #ff5a5a);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar">
+    <span>9:41</span>
+    <span class="right">●●● 📶 🔋</span>
+  </div>
+
+  <div class="nav-bar">
+    <a href="contract.html" class="nav-back">‹</a>
+    <div class="nav-title">身份认证</div>
+    <div class="nav-pill">
+      <span>⋯</span>
+      <span>◉</span>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="auth-card">
+      <div class="auth-title">完成身份认证</div>
+      <div class="auth-sub">签署协议前需完成个人与企业身份认证</div>
+
+      <div class="auth-item">
+        <div class="auth-icon">👤</div>
+        <div class="auth-info">
+          <div class="auth-name">个人身份认证</div>
+          <div class="auth-status done">✓ 已认证</div>
+        </div>
+        <button class="auth-btn gray">前往认证</button>
+      </div>
+
+      <div class="auth-item">
+        <div class="auth-icon">🏢</div>
+        <div class="auth-info">
+          <div class="auth-name">企业身份认证</div>
+          <div class="auth-status done">✓ 已认证</div>
+        </div>
+        <button class="auth-btn gray">前往认证</button>
+      </div>
+    </div>
+
+    <div class="auth-hint">将跳转至中金金融认证中心（CFCA）进行认证，<br>如已认证，点击下一步</div>
+  </div>
+
+  <div class="bottom-bar">
+    <button class="next-btn" onclick="location.href='face.html'">下一步</button>
+  </div>
+</div>
+</body>
+</html>

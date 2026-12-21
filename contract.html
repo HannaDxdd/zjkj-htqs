@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>合同签署</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f3f4f6; }
+
+  .phone {
+    width: 375px;
+    height: 100vh;
+    max-height: 812px;
+    margin: 0 auto;
+    background: #f5f5f7;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 0 30px rgba(0,0,0,0.15);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 状态栏 */
+  .status-bar {
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    font-size: 13px;
+    font-weight: 600;
+    background: #fff;
+    color: #333;
+    flex-shrink: 0;
+  }
+  .status-bar .right { display: flex; align-items: center; gap: 5px; font-size: 12px; }
+
+  /* 顶部导航 */
+  .nav-bar {
+    height: 48px;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    flex-shrink: 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  .nav-back {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    font-size: 22px; color: #333; text-decoration: none;
+    width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
+  }
+  .nav-title { font-size: 17px; font-weight: 600; color: #333; }
+  .nav-right {
+    position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+    display: flex; gap: 12px; font-size: 18px; color: #555;
+  }
+
+  /* 可滚动内容 */
+  .scroll-area {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background: #f5f5f7;
+  }
+  .scroll-area::-webkit-scrollbar { width: 4px; }
+  .scroll-area::-webkit-scrollbar-track { background: transparent; }
+  .scroll-area::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.2); border-radius: 2px; }
+
+  /* 区块通用 */
+  .section {
+    background: #fff;
+    margin: 10px;
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .section-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 12px;
+  }
+
+  /* 收款账号 */
+  .account-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 0;
+    position: relative;
+  }
+  .account-label { font-size: 14px; color: #333; }
+  .account-label .req { color: #ff4d4f; margin-right: 2px; }
+  .account-value { font-size: 14px; color: #999; display: flex; align-items: center; gap: 2px; cursor: pointer; }
+  .account-value.selected { color: #333; }
+
+  /* 账号下拉框 */
+  .account-dropdown {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    margin-top: 4px;
+    background: #fff;
+    border: 1px solid #f0f0f0;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    z-index: 100;
+    overflow: hidden;
+  }
+  .account-dropdown.show { display: block; }
+  .account-dropdown-item {
+    padding: 10px 14px;
+    font-size: 14px;
+    color: #333;
+    cursor: pointer;
+    text-align: left;
+  }
+  .account-dropdown-item:hover, .account-dropdown-item:active { background: #f5f5f5; }
+
+  /* 合同列表 */
+  .contract-item {
+    border: 1px solid #f0f0f0;
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  .contract-item:last-child { margin-bottom: 0; }
+  .contract-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .contract-icon {
+    width: 36px; height: 36px; border-radius: 6px;
+    background: linear-gradient(135deg, #ffe0e0, #ffcccc);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+  .contract-info { flex: 1; }
+  .contract-name { font-size: 14px; font-weight: 600; color: #333; }
+  .contract-no { font-size: 11px; color: #999; margin-top: 3px; }
+  .contract-party { font-size: 11px; color: #999; margin-top: 2px; }
+  .contract-action {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 10px;
+  }
+  .contract-read {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: #666;
+  }
+  .checkbox {
+    width: 16px; height: 16px;
+    border: 1px solid #ccc;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; color: #fff;
+  }
+  .checkbox.checked {
+    background: #ff6b6b;
+    border-color: #ff6b6b;
+  }
+  .read-link { font-size: 12px; color: #ff6b6b; display: flex; align-items: center; gap: 2px; text-decoration: none; cursor: pointer; }
+
+  /* 基本信息 / 企业信息 */
+  .info-row {
+    display: flex;
+    padding: 10px 0;
+    border-bottom: 1px solid #f5f5f5;
+  }
+  .info-row:last-child { border-bottom: none; }
+  .info-label {
+    width: 90px;
+    font-size: 13px;
+    color: #999;
+    flex-shrink: 0;
+  }
+  .info-value {
+    flex: 1;
+    font-size: 13px;
+    color: #333;
+    word-break: break-all;
+  }
+
+  /* 身份证照片 */
+  .id-photos {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 12px;
+  }
+  .id-photo-label {
+    font-size: 13px;
+    color: #999;
+    flex-shrink: 0;
+    width: 70px;
+  }
+  .id-photo-cards {
+    flex: 1;
+    display: flex;
+    gap: 14px;
+  }
+  .id-photo-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .id-card-frame {
+    width: 100%;
+    background: #fff;
+    border-radius: 8px;
+    padding: 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    overflow: hidden;
+  }
+  .id-card {
+    width: 100%;
+    display: block;
+  }
+  .id-card img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .id-card-inner {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    padding: 10px 12px;
+  }
+  /* 人像面 */
+  .id-front .id-card-inner {
+    background: linear-gradient(135deg, #eef5fb 0%, #f7fbfd 50%, #eaf2f8 100%);
+  }
+  .id-front .id-card-inner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 80% 30%, rgba(200,220,240,0.3) 0%, transparent 40%),
+      radial-gradient(circle at 20% 80%, rgba(200,220,240,0.2) 0%, transparent 40%);
+    pointer-events: none;
+  }
+  .id-text {
+    position: relative;
+    z-index: 2;
+    font-size: 7px;
+    line-height: 1.7;
+    color: #444;
+  }
+  .id-text .row { display: flex; gap: 4px; }
+  .id-text .label { color: #888; }
+  .id-text .val { color: #333; }
+  .id-person {
+    position: absolute;
+    right: 14px;
+    bottom: 10px;
+    width: 38px;
+    height: 52px;
+    z-index: 2;
+  }
+  .id-person .head {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: #d4a574;
+    margin: 0 auto;
+  }
+  .id-person .body {
+    width: 34px; height: 30px;
+    margin: 2px auto 0;
+    background: linear-gradient(180deg, #3a5a8c 0%, #2d4a7a 100%);
+    border-radius: 16px 16px 4px 4px;
+    position: relative;
+  }
+  .id-person .body::before {
+    content: '';
+    position: absolute;
+    top: 2px; left: 50%;
+    transform: translateX(-50%);
+    width: 8px; height: 8px;
+    background: #4a6a9c;
+    border-radius: 2px;
+  }
+  .id-card .id-no {
+    position: absolute;
+    bottom: 8px;
+    left: 12px;
+    font-size: 7px;
+    color: #333;
+    letter-spacing: 0.5px;
+    z-index: 2;
+  }
+
+  /* 国徽面 */
+  .id-back .id-card-inner {
+    background: linear-gradient(135deg, #fef9f4 0%, #fdf5ec 50%, #faf0e4 100%);
+  }
+  .id-back .id-card-inner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 70% 40%, rgba(240,220,200,0.3) 0%, transparent 45%);
+    pointer-events: none;
+  }
+  .id-emblem {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    width: 30px;
+    height: 30px;
+    z-index: 2;
+  }
+  .id-emblem .circle {
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #ff6b6b 0%, #d43535 60%, #b22222 100%);
+    box-shadow: inset 0 0 4px rgba(0,0,0,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffd700;
+    font-size: 14px;
+    font-weight: bold;
+  }
+  .id-back-title {
+    position: absolute;
+    top: 12px;
+    left: 50px;
+    z-index: 2;
+  }
+  .id-back-title .t1 {
+    font-size: 8px;
+    color: #b22222;
+    letter-spacing: 1px;
+  }
+  .id-back-title .t2 {
+    font-size: 13px;
+    font-weight: 700;
+    color: #b22222;
+    letter-spacing: 1px;
+    margin-top: 1px;
+  }
+  .id-back-bottom {
+    position: absolute;
+    bottom: 10px;
+    left: 12px;
+    right: 12px;
+    font-size: 7px;
+    color: #888;
+    z-index: 2;
+    line-height: 1.6;
+  }
+
+  .photo-label {
+    text-align: center;
+    font-size: 12px;
+    color: #666;
+    margin-top: 8px;
+  }
+
+  /* 营业执照 */
+  .license-photo {
+    width: 100%;
+    height: 120px;
+    background: #f5f5f5;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: #bbb;
+    font-size: 12px;
+    border: 1px dashed #ddd;
+    margin-bottom: 8px;
+  }
+  .license-photo .emoji { font-size: 32px; }
+
+  /* 底部按钮 */
+  .bottom-bar {
+    padding: 12px 16px;
+    background: #fff;
+    border-top: 1px solid #f0f0f0;
+    flex-shrink: 0;
+  }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 110px;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.75);
+    color: #fff;
+    font-size: 13px;
+    padding: 10px 18px;
+    border-radius: 8px;
+    opacity: 0;
+    transition: opacity 0.25s;
+    pointer-events: none;
+    z-index: 2000;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+  .btn-submit {
+    width: 100%;
+    height: 44px;
+    border: none;
+    border-radius: 22px;
+    background: #f8c9cc;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: not-allowed;
+    transition: background 0.25s;
+  }
+  .btn-submit.enabled {
+    background: linear-gradient(90deg, #ff8a8a, #ff6b6b);
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="phone">
+  <!-- 状态栏 -->
+  <div class="status-bar">
+    <span>9:41</span>
+    <span class="right">●●● 📶 🔋</span>
+  </div>
+
+  <!-- 顶部导航 -->
+  <div class="nav-bar">
+    <a href="jintiao.html" class="nav-back">‹</a>
+    <div class="nav-title">合同签署</div>
+    <div class="nav-right">
+      <span>⋯</span>
+      <span>◉</span>
+    </div>
+  </div>
+
+  <!-- 内容区 -->
+  <div class="scroll-area">
+    <!-- 收款账号 -->
+    <div class="section">
+      <div class="section-title">收款账号</div>
+      <div class="account-row">
+        <span class="account-label"><span class="req">*</span>收还款账号</span>
+        <span class="account-value" id="accountValue" onclick="toggleAccountDropdown(event)">请选择收款账号 ›</span>
+        <div class="account-dropdown" id="accountDropdown">
+          <div class="account-dropdown-item" onclick="selectAccount('1234567890')">1234567890</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 待签订合同 -->
+    <div class="section">
+      <div class="section-title">待签订合同</div>
+
+      <div class="contract-item">
+        <div class="contract-head">
+          <div class="contract-icon">📄</div>
+          <div class="contract-info">
+            <div class="contract-name">最高额授信借款合同</div>
+            <div class="contract-no">合同编号：HT2026001</div>
+            <div class="contract-party">借款人：杭州云沃数字信息技术开发有限责任公司</div>
+          </div>
+        </div>
+        <div class="contract-action">
+          <label class="contract-read">
+            <span class="checkbox" id="check1"></span>
+            <span>已阅读</span>
+          </label>
+          <a class="read-link" href="contract-read.html">阅读合同 ›</a>
+        </div>
+      </div>
+
+      <div class="contract-item">
+        <div class="contract-head">
+          <div class="contract-icon">📄</div>
+          <div class="contract-info">
+            <div class="contract-name">最高额担保合同</div>
+            <div class="contract-no">合同编号：HT2026002</div>
+            <div class="contract-party">担保人：苏素娟、欧阳娜娜</div>
+          </div>
+        </div>
+        <div class="contract-action">
+          <label class="contract-read">
+            <span class="checkbox" id="check2"></span>
+            <span>已阅读</span>
+          </label>
+          <a class="read-link" href="contract-read.html?c=2">阅读合同 ›</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 基本信息 -->
+    <div class="section">
+      <div class="section-title">基本信息</div>
+
+      <div class="id-photos">
+        <div class="id-photo-label">身份证照片</div>
+        <div class="id-photo-cards">
+          <div class="id-photo-wrap">
+            <div class="id-card-frame">
+              <div class="id-card">
+                <img src="id-front.png" alt="人像面">
+              </div>
+            </div>
+            <div class="photo-label">人像面</div>
+          </div>
+          <div class="id-photo-wrap">
+            <div class="id-card-frame">
+              <div class="id-card">
+                <img src="id-back.png" alt="国徽面">
+              </div>
+            </div>
+            <div class="photo-label">国徽面</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-row">
+        <div class="info-label">姓名</div>
+        <div class="info-value">陈某</div>
+      </div>
+      <div class="info-row">
+        <div class="info-label">证件类型</div>
+        <div class="info-value">居民身份证</div>
+      </div>
+      <div class="info-row">
+        <div class="info-label">证件号码</div>
+        <div class="info-value">330***********1234</div>
+      </div>
+      <div class="info-row">
+        <div class="info-label">证件有效期</div>
+        <div class="info-value">YYYY/MM/DD</div>
+      </div>
+      <div class="info-row">
+        <div class="info-label">手机号码</div>
+        <div class="info-value">13345643324</div>
+      </div>
+    </div>
+
+    <!-- 企业信息 -->
+    <div class="section">
+      <div class="section-title">企业信息</div>
+
+      <div style="font-size:13px;color:#999;margin-bottom:8px;">营业执照</div>
+      <div class="license-photo">
+        <div class="emoji">📋</div>
+        <div>营业执照</div>
+      </div>
+
+      <div class="info-row">
+        <div class="info-label">企业名称</div>
+        <div class="info-value">杭州某某纺织有限公司</div>
+      </div>
+      <div class="info-row">
+        <div class="info-label">统一社会信用代码</div>
+        <div class="info-value">9133***********1234</div>
+      </div>
+      <div class="info-row">
+        <div class="info-label">证件有效期</div>
+        <div class="info-value">长期</div>
+      </div>
+      <div class="info-row">
+        <div class="info-label">法定代表人</div>
+        <div class="info-value">陈某</div>
+      </div>
+    </div>
+
+    <div style="height:10px;"></div>
+  </div>
+
+  <!-- 底部按钮 -->
+  <div class="bottom-bar">
+    <button class="btn-submit" id="btnStart" disabled>开始签订</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- 账号选择弹窗已移除，改为下拉框 -->
+
+<script>
+function toggleAccountDropdown(e) {
+  e.stopPropagation();
+  var dd = document.getElementById('accountDropdown');
+  dd.classList.toggle('show');
+}
+function selectAccount(no) {
+  var el = document.getElementById('accountValue');
+  el.textContent = no + ' ›';
+  el.classList.add('selected');
+  sessionStorage.setItem('selectedAccount', no);
+  document.getElementById('accountDropdown').classList.remove('show');
+  updateStartBtn();
+}
+document.addEventListener('click', function(e) {
+  var dd = document.getElementById('accountDropdown');
+  var val = document.getElementById('accountValue');
+  if (e.target !== val && !dd.contains(e.target)) {
+    dd.classList.remove('show');
+  }
+});
+
+// 从合同阅读页返回后，恢复对应合同的已阅读状态（同一会话内保留）
+if (sessionStorage.getItem('contract1Read') === '1') {
+  var c1 = document.getElementById('check1');
+  if (c1) {
+    c1.classList.add('checked');
+    c1.textContent = '✓';
+  }
+}
+if (sessionStorage.getItem('contract2Read') === '1') {
+  var c2 = document.getElementById('check2');
+  if (c2) {
+    c2.classList.add('checked');
+    c2.textContent = '✓';
+  }
+}
+
+// 恢复已选择的收还款账号（同一会话内保留）
+var savedAccount = sessionStorage.getItem('selectedAccount');
+if (savedAccount) {
+  var accEl = document.getElementById('accountValue');
+  accEl.textContent = savedAccount + ' ›';
+  accEl.classList.add('selected');
+}
+
+// 开始签订按钮状态：两份合同均已阅读 + 已选择收款账号才高亮可点击
+function updateStartBtn() {
+  var c1 = document.getElementById('check1');
+  var c2 = document.getElementById('check2');
+  var acc = document.getElementById('accountValue');
+  var btn = document.getElementById('btnStart');
+  var ready = c1.classList.contains('checked') &&
+              c2.classList.contains('checked') &&
+              acc.classList.contains('selected');
+  btn.classList.toggle('enabled', ready);
+  btn.disabled = !ready;
+}
+updateStartBtn();
+
+// 开始签订校验：两份合同均已阅读 + 已选择收款账号
+var toastTimer = null;
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function() {
+    t.classList.remove('show');
+  }, 2000);
+}
+
+document.getElementById('btnStart').addEventListener('click', function() {
+  var c1 = document.getElementById('check1');
+  var c2 = document.getElementById('check2');
+  var acc = document.getElementById('accountValue');
+
+  if (!c1.classList.contains('checked')) {
+    showToast('请先阅读最高额授信借款合同');
+    return;
+  }
+  if (!c2.classList.contains('checked')) {
+    showToast('请先阅读最高额担保合同');
+    return;
+  }
+  if (!acc.classList.contains('selected')) {
+    showToast('请选择收款账号');
+    return;
+  }
+  location.href = 'auth.html';
+});
+</script>
+</body>
+</html>

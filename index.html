@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>我的</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f3f4f6; }
+
+  /* 手机外壳 */
+  .phone {
+    width: 375px;
+    height: 100vh;
+    max-height: 812px;
+    margin: 0 auto;
+    background: #f5f5f7;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 0 30px rgba(0,0,0,0.15);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 状态栏 */
+  .status-bar {
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    font-size: 13px;
+    font-weight: 600;
+    background: #f5c16c;
+    color: #333;
+    flex-shrink: 0;
+  }
+  .status-bar .right { display: flex; align-items: center; gap: 5px; font-size: 12px; }
+
+  /* 顶部栏 */
+  .top-bar {
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    background: #f5c16c;
+    flex-shrink: 0;
+  }
+  .top-left { display: flex; align-items: center; gap: 14px; font-size: 15px; color: #333; }
+  .top-left .loc { display: flex; align-items: center; gap: 3px; }
+  .top-left .company { display: flex; align-items: center; gap: 3px; color: #555; }
+  .top-right { display: flex; align-items: center; gap: 16px; }
+  .icon-btn { position: relative; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #555; }
+  .badge {
+    position: absolute; top: -4px; right: -6px;
+    min-width: 16px; height: 16px; padding: 0 4px;
+    background: #ff4d4f; color: #fff; font-size: 10px;
+    border-radius: 8px; display: flex; align-items: center; justify-content: center;
+  }
+
+  /* 可滚动内容区 */
+  .scroll-area {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+  /* 自定义滚动条 */
+  .scroll-area::-webkit-scrollbar { width: 4px; }
+  .scroll-area::-webkit-scrollbar-track { background: transparent; }
+  .scroll-area::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.2); border-radius: 2px; }
+
+  /* 用户卡片 */
+  .user-card {
+    background: linear-gradient(135deg, #f7d98a 0%, #f5c16c 100%);
+    padding: 14px 14px 16px;
+  }
+  .user-info { display: flex; align-items: center; gap: 12px; }
+  .avatar {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: #e8b35a; display: flex; align-items: center; justify-content: center;
+    font-size: 26px; flex-shrink: 0;
+    border: 2px solid rgba(255,255,255,0.6);
+  }
+  .user-meta { flex: 1; }
+  .user-name { font-size: 16px; font-weight: 600; color: #333; display: flex; align-items: center; gap: 6px; }
+  .user-name .verify { font-size: 12px; color: #8a5a1a; background: rgba(255,255,255,0.4); padding: 1px 6px; border-radius: 8px; }
+  .vip-tag {
+    display: flex; align-items: center; gap: 4px;
+    background: linear-gradient(90deg, #c9a04a, #e8c87a);
+    padding: 4px 10px; border-radius: 14px; color: #5a3e0a; font-size: 12px; font-weight: 600;
+  }
+  .vip-tag .crown { font-size: 14px; }
+  .vip-date { font-size: 10px; color: #8a5a1a; margin-top: 2px; }
+
+  .action-row { display: flex; gap: 10px; margin-top: 14px; }
+  .btn-bao, .btn-up {
+    flex: 1; height: 34px; border-radius: 17px; border: none;
+    font-size: 14px; font-weight: 600;
+  }
+  .btn-bao { background: #8a5a1a; color: #fff; }
+  .btn-up { background: #fff; color: #c9a04a; }
+  .more-benefit { font-size: 11px; color: #8a5a1a; align-self: center; }
+
+  .tip { font-size: 11px; color: #8a5a1a; margin: 10px 0 8px; }
+
+  .progress-item { margin-bottom: 8px; }
+  .progress-head { display: flex; justify-content: space-between; font-size: 11px; color: #8a5a1a; margin-bottom: 4px; }
+  .progress-bar { height: 8px; background: rgba(255,255,255,0.5); border-radius: 4px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; background: #fff; border-radius: 4px; }
+
+  /* 统计行 */
+  .stats {
+    display: flex; background: #fff; margin: 10px 10px 0; border-radius: 10px;
+    padding: 14px 0;
+  }
+  .stat-item { flex: 1; text-align: center; position: relative; }
+  .stat-item:not(:last-child)::after {
+    content: ''; position: absolute; right: 0; top: 20%; height: 60%; width: 1px; background: #eee;
+  }
+  .stat-num { font-size: 18px; font-weight: 700; color: #333; }
+  .stat-label { font-size: 11px; color: #888; margin-top: 3px; display: flex; align-items: center; justify-content: center; gap: 2px; }
+  .stat-label .dot { width: 6px; height: 6px; border-radius: 50%; background: #ff9f1c; }
+
+  /* 待办卡片 */
+  .todo-card {
+    background: #fff; margin: 10px; border-radius: 10px; padding: 14px;
+  }
+  .todo-head { display: flex; align-items: center; justify-content: space-between; }
+  .todo-title { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: #333; }
+  .todo-title .badge2 {
+    background: #ff4d4f; color: #fff; font-size: 10px;
+    min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .todo-sub { font-size: 11px; color: #999; margin-top: 2px; }
+  .todo-go { font-size: 13px; color: #c9a04a; display: flex; align-items: center; gap: 2px; }
+
+  .todo-grid { display: flex; justify-content: space-around; margin-top: 16px; }
+  .todo-cell { text-align: center; width: 20%; position: relative; }
+  .todo-cell .ic {
+    width: 40px; height: 40px; margin: 0 auto 6px;
+    background: #fef3e0; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; font-size: 20px;
+  }
+  .todo-cell .txt { font-size: 11px; color: #555; line-height: 1.3; }
+  .todo-cell .mini-badge {
+    position: absolute; top: -2px; left: 58%;
+    min-width: 14px; height: 14px; padding: 0 3px;
+    background: #ff4d4f; color: #fff; font-size: 9px;
+    border-radius: 7px; display: flex; align-items: center; justify-content: center;
+  }
+
+  /* 资金账户 */
+  .section-title { font-size: 15px; font-weight: 600; color: #333; padding: 14px 14px 8px; }
+  .fund-card {
+    background: #fff; margin: 0 10px 10px; border-radius: 10px; padding: 14px;
+    display: flex; gap: 12px;
+  }
+  .fund-item {
+    flex: 1; background: linear-gradient(135deg, #fff5e6, #ffe9cc);
+    border-radius: 10px; padding: 12px; position: relative;
+  }
+  .fund-emoji { font-size: 22px; }
+  .fund-name { font-size: 14px; font-weight: 600; margin-top: 4px; }
+  .fund-desc { font-size: 10px; opacity: 0.7; margin-top: 2px; }
+  .fund-amount { font-size: 16px; font-weight: 700; margin-top: 4px; }
+  .fund-btn {
+    display: inline-block; margin-top: 8px; padding: 3px 10px;
+    background: #c9a04a; color: #fff; font-size: 11px; border-radius: 10px;
+  }
+
+  /* 功能服务 */
+  .service-card {
+    background: #fff; margin: 0 10px 10px; border-radius: 10px; padding: 16px 10px;
+  }
+  .service-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 0; }
+  .service-cell { text-align: center; }
+  .service-cell .ic {
+    width: 42px; height: 42px; margin: 0 auto 6px;
+    border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px;
+  }
+  .service-cell .txt { font-size: 11px; color: #555; }
+
+  /* 底部导航 */
+  .bottom-nav {
+    height: 56px; background: #fff; border-top: 1px solid #eee;
+    display: flex; flex-shrink: 0;
+  }
+  .nav-item {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 2px;
+    font-size: 10px; color: #999; position: relative;
+  }
+  .nav-item.active { color: #ff6b35; }
+  .nav-item .ic { font-size: 22px; }
+  .nav-item .nav-badge {
+    position: absolute; top: 4px; right: 28%;
+    min-width: 14px; height: 14px; padding: 0 3px;
+    background: #ff4d4f; color: #fff; font-size: 9px;
+    border-radius: 7px; display: flex; align-items: center; justify-content: center;
+  }
+
+  /* 悬浮客服 */
+  .float-btn {
+    position: absolute; right: 14px; bottom: 74px;
+    width: 44px; height: 44px; border-radius: 50%;
+    background: #ff6b35; color: #fff; font-size: 12px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 12px rgba(255,107,53,0.4); z-index: 10;
+  }
+</style>
+</head>
+<body>
+<div class="phone">
+  <!-- 状态栏 -->
+  <div class="status-bar">
+    <span>17:29</span>
+    <span class="right">●●● ●● 📶 🔋 5G</span>
+  </div>
+
+  <!-- 顶部栏 -->
+  <div class="top-bar">
+    <div class="top-left">
+      <span class="loc">📍 潍滨县</span>
+      <span class="company">原公司 ▾</span>
+    </div>
+    <div class="top-right">
+      <div class="icon-btn">⚙️</div>
+      <div class="icon-btn">🔔<span class="badge">20</span></div>
+    </div>
+  </div>
+
+  <!-- 可滚动内容 -->
+  <div class="scroll-area">
+    <!-- 用户卡 -->
+    <div class="user-card">
+      <div class="user-info">
+        <div class="avatar">👤</div>
+        <div class="user-meta">
+          <div class="user-name">张*先生 <span class="verify">未实名</span></div>
+          <div style="margin-top:6px;">
+            <div class="vip-tag"><span class="crown">👑</span> 金卡会员</div>
+            <div class="vip-date">有效期 26.09.01-27.02.28</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button class="btn-bao">保级</button>
+        <button class="btn-up">升级</button>
+        <span class="more-benefit">查看更多权益 ›</span>
+      </div>
+
+      <div class="tip">达到以下任意条件升级为白金卡会员，升级后享受价值8.4万元优惠</div>
+
+      <div class="progress-item">
+        <div class="progress-head"><span>0/1000(万元)</span><span>27.02.28前额验收1000万元可升级</span></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:0%"></div></div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-head"><span>0/500(万元)</span><span>26.12.01前额验收500万元可升级</span></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <!-- 统计 -->
+    <div class="stats">
+      <div class="stat-item">
+        <div class="stat-num">300</div>
+        <div class="stat-label"><span class="dot"></span>可用金豆</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">120000</div>
+        <div class="stat-label"><span class="dot"></span>可用布券(元)</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">0</div>
+        <div class="stat-label"><span class="dot"></span>累计已省(元)</div>
+      </div>
+    </div>
+
+    <!-- 我的待办 -->
+    <div class="todo-card">
+      <div class="todo-head">
+        <div>
+          <div class="todo-title">📋 我的待办 <span class="badge2">2</span></div>
+          <div class="todo-sub">交易更便捷，流程更简化</div>
+        </div>
+        <div class="todo-go">去完成 ›</div>
+      </div>
+      <div class="todo-grid">
+        <div class="todo-cell">
+          <div class="ic">📄</div>
+          <div class="txt">待确认<br>订单</div>
+        </div>
+        <a class="todo-cell" href="maidan.html" style="text-decoration:none;color:inherit;">
+          <div class="ic">💳</div>
+          <div class="txt">码单确认<br>/付款</div>
+          <span class="mini-badge">1</span>
+        </a>
+        <div class="todo-cell">
+          <div class="ic">🎫</div>
+          <div class="txt">提货码</div>
+        </div>
+        <div class="todo-cell">
+          <div class="ic">📦</div>
+          <div class="txt">确认收货</div>
+        </div>
+        <div class="todo-cell">
+          <div class="ic">📊</div>
+          <div class="txt">订单进度</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 资金账户 -->
+    <div class="section-title">资金账户</div>
+    <div class="fund-card">
+      <div class="fund-item">
+        <div class="fund-emoji">👛</div>
+        <div class="fund-name">全布钱包</div>
+        <div class="fund-desc">随时用 随时取</div>
+        <div class="fund-name" style="font-size:16px;">一分钟激活</div>
+        <span class="fund-btn">立即申请</span>
+      </div>
+      <a href="jintiao.html" class="fund-item" style="text-decoration:none; display:block; color:#333;">
+        <div class="fund-emoji">⬛</div>
+        <div class="fund-name">全布金条</div>
+        <div class="fund-desc">高额度 低利息</div>
+        <div class="fund-amount">¥0</div>
+        <span class="fund-btn">查看详情</span>
+      </a>
+    </div>
+
+    <!-- 功能服务 -->
+    <div class="section-title">功能服务</div>
+    <div class="service-card">
+      <div class="service-grid">
+        <div class="service-cell"><div class="ic" style="background:#e8f5ff;">🏠</div><div class="txt">服务1</div></div>
+        <div class="service-cell"><div class="ic" style="background:#ffe8f0;">💬</div><div class="txt">服务2</div></div>
+        <div class="service-cell"><div class="ic" style="background:#e8f5e8;">🛡️</div><div class="txt">服务3</div></div>
+        <div class="service-cell"><div class="ic" style="background:#fff3e0;">🎁</div><div class="txt">服务4</div></div>
+      </div>
+    </div>
+
+    <div style="height:20px;"></div>
+  </div>
+
+  <!-- 悬浮客服 -->
+  <div class="float-btn">Q.Q<br>客服</div>
+
+  <!-- 底部导航 -->
+  <div class="bottom-nav">
+    <div class="nav-item">
+      <div class="ic">🏠</div>
+      <div>首页</div>
+    </div>
+    <div class="nav-item">
+      <div class="ic">💬</div>
+      <div>客服</div>
+      <span class="nav-badge">4</span>
+    </div>
+    <div class="nav-item active">
+      <div class="ic">👤</div>
+      <div>我的</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
