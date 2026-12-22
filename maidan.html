@@ -386,7 +386,7 @@ document.querySelectorAll('.sub-tab').forEach(function(t) {
   });
 });
 
-// 付款：把勾选订单移入已付款列表，再进入支用流程
+// 付款：记录勾选订单后直接进入支用流程（列表变化在下次加载时生效，避免界面闪动）
 function payNow() {
   var sel = document.querySelectorAll('#listUnpaid .card.selected');
   if (sel.length) {
@@ -401,10 +401,8 @@ function payNow() {
         amountLabel: last[0] ? last[0].textContent : '码单金额',
         amountText: last[1] ? last[1].textContent : ''
       });
-      card.remove();
     });
     sessionStorage.setItem('paidOrders', JSON.stringify(paid));
-    updateTotal();
   }
   location.href = 'zhiyong.html';
 }
