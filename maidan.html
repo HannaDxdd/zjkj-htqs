@@ -208,6 +208,11 @@
     cursor: pointer;
   }
 
+  /* 已付款卡片 / 空状态 */
+  .card.paid { cursor: default; }
+  .paid-tag { color: #22c55e; font-size: 13px; font-weight: 600; flex-shrink: 0; }
+  .empty { text-align: center; color: #999; font-size: 13px; padding: 70px 0; }
+
   /* 悬浮 QA */
   .float-btn {
     position: absolute;
@@ -249,13 +254,14 @@
   </div>
 
   <div class="sub-tabs">
-    <div class="sub-tab active">待确认/待付款</div>
-    <div class="sub-tab">已付款</div>
-    <div class="sub-tab">支付中</div>
-    <div class="sub-tab">付款失败</div>
+    <div class="sub-tab active" data-tab="unpaid">待确认/待付款</div>
+    <div class="sub-tab" data-tab="paid">已付款</div>
+    <div class="sub-tab" data-tab="paying">支付中</div>
+    <div class="sub-tab" data-tab="failed">付款失败</div>
   </div>
 
   <div class="scroll-area">
+    <div id="listUnpaid">
     <div class="card" data-amount="10000" onclick="toggleCard(this)">
       <div class="row-main">
         <span class="radio"></span>
@@ -296,6 +302,10 @@
         <div class="sub-line"><span>支付金额</span><span class="v strong">¥ 3,999</span></div>
       </div>
     </div>
+    </div>
+
+    <div id="listPaid" style="display:none;"></div>
+    <div id="listEmpty" style="display:none;"><div class="empty">暂无相关订单</div></div>
   </div>
 
   <div class="pay-bar">
@@ -303,7 +313,7 @@
       <div class="total">合计：<span class="amt" id="totalAmt">¥0</span></div>
       <div class="total-sub">共减<span class="link" id="discount">¥0</span> | 明细 ⌃</div>
     </div>
-    <button class="btn-pay" onclick="location.href='fangkuan.html'">付款</button>
+    <button class="btn-pay" onclick="payNow()">付款</button>
   </div>
 
   <div class="float-btn">qa</div>
@@ -323,13 +333,93 @@ function toggleCard(card) {
 // 合计 = 已勾选订单金额之和 - 1
 function updateTotal() {
   var sum = 0;
-  document.querySelectorAll('.card.selected').forEach(function(c) {
+  document.querySelectorAll('#listUnpaid .card.selected').forEach(function(c) {
     sum += parseInt(c.dataset.amount, 10);
   });
   var total = sum > 0 ? sum - 1 : 0;
   document.getElementById('totalAmt').textContent = '¥' + total.toLocaleString('en-US');
   document.getElementById('discount').textContent = sum > 0 ? '¥1' : '¥0';
 }
+
+// 读取已付款订单
+function getPaid() {
+  try { return JSON.parse(sessionStorage.getItem('paidOrders') || '[]'); }
+  catch (e) { return []; }
+}
+
+// 渲染已付款列表
+function renderPaid() {
+  var list = document.getElementById('listPaid');
+  var arr = getPaid();
+  if (!arr.length) {
+    list.innerHTML = '<div class="empty">暂无已付款订单</div>';
+    return;
+  }
+  list.innerHTML = arr.map(function(o) {
+    return '<div class="card paid">' +
+      '<div class="row-main">' +
+        '<div class="name">' + o.name + '</div>' +
+        '<div class="paid-tag">已付款</div>' +
+      '</div>' +
+      '<div class="row-no"><span>订单号</span><span>' + o.order + '</span></div>' +
+      '<div class="sub-box">' +
+        '<div class="sub-row"><span class="sub-no">' + o.code + '</span></div>' +
+        '<div class="sub-line"><span>' + o.amountLabel + '</span><span class="v strong">' + o.amountText + '</span></div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+// 二级页签切换
+document.querySelectorAll('.sub-tab').forEach(function(t) {
+  t.addEventListener('click', function() {
+    document.querySelectorAll('.sub-tab').forEach(function(x) { x.classList.remove('active'); });
+    t.classList.add('active');
+    var key = t.dataset.tab;
+    var unpaid = document.getElementById('listUnpaid');
+    var paid = document.getElementById('listPaid');
+    var empty = document.getElementById('listEmpty');
+    unpaid.style.display = key === 'unpaid' ? '' : 'none';
+    paid.style.display = key === 'paid' ? '' : 'none';
+    empty.style.display = (key === 'paying' || key === 'failed') ? '' : 'none';
+    if (key === 'paid') renderPaid();
+  });
+});
+
+// 付款：把勾选订单移入已付款列表，再进入支用流程
+function payNow() {
+  var sel = document.querySelectorAll('#listUnpaid .card.selected');
+  if (sel.length) {
+    var paid = getPaid();
+    sel.forEach(function(card) {
+      var lineEls = card.querySelectorAll('.sub-line');
+      var last = lineEls[lineEls.length - 1].querySelectorAll('span');
+      paid.unshift({
+        name: card.querySelector('.name').textContent,
+        order: card.querySelector('.row-no span:last-child').textContent,
+        code: card.querySelector('.sub-no').textContent,
+        amountLabel: last[0] ? last[0].textContent : '码单金额',
+        amountText: last[1] ? last[1].textContent : ''
+      });
+      card.remove();
+    });
+    sessionStorage.setItem('paidOrders', JSON.stringify(paid));
+    updateTotal();
+  }
+  location.href = 'zhiyong.html';
+}
+
+// 页面加载：恢复已付款数据，并从待付款列表移除已支付订单
+function syncUnpaid() {
+  var orders = getPaid().map(function(o) { return o.order.trim(); });
+  document.querySelectorAll('#listUnpaid .card').forEach(function(c) {
+    var no = c.querySelector('.row-no span:last-child').textContent.trim();
+    if (orders.indexOf(no) > -1) c.remove();
+  });
+  updateTotal();
+}
+renderPaid();
+syncUnpaid();
 </script>
 </body>
 </html>
